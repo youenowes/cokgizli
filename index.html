@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gizli Oda · Kilitli</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0b0a0c;
+      background-image: radial-gradient(circle at 20% 30%, #1f1b24 0%, #0b0a0c 80%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      padding: 1.5rem;
+      margin: 0;
+    }
+
+    .lock-card {
+      background: rgba(18, 16, 22, 0.75);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      border: 1px solid rgba(255, 215, 150, 0.08);
+      border-radius: 3.5rem 3.5rem 3rem 3rem;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(220, 180, 130, 0.06) inset, 0 0 0 2px rgba(255, 220, 170, 0.02) inset;
+      padding: 2.8rem 2.2rem;
+      max-width: 540px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .lock-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 70% 10%, rgba(210, 160, 100, 0.03), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* GİRİŞ BÖLÜMÜ */
+    .entry-section {
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.5s ease, transform 0.5s ease, max-height 0.5s ease;
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 600px;
+      overflow: visible;
+      pointer-events: all;
+    }
+
+    .entry-section.hidden {
+      opacity: 0;
+      transform: translateY(-30px) scale(0.96);
+      max-height: 0;
+      overflow: hidden;
+      pointer-events: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .vault-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 2.2rem;
+      color: #d9c8b2;
+      font-weight: 300;
+      letter-spacing: 3px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      opacity: 0.5;
+      border-bottom: 1px solid rgba(200, 170, 140, 0.08);
+      padding-bottom: 0.9rem;
+    }
+
+    .vault-title span {
+      background: rgba(220, 180, 140, 0.05);
+      padding: 0.2rem 1rem 0.2rem 1.2rem;
+      border-radius: 40px;
+      border-left: 2px solid #b8956e;
+      font-size: 0.75rem;
+      color: #b8956e;
+    }
+
+    .lock-icon {
+      font-size: 1.8rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 6px rgba(200, 150, 100, 0.2));
+    }
+
+    .mystic-text {
+      color: #b7a48b;
+      font-size: 1.1rem;
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+      text-align: center;
+      letter-spacing: 2px;
+      word-spacing: 4px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 0.8rem 1rem;
+      border-radius: 60px;
+      border: 1px solid rgba(180, 150, 120, 0.06);
+      backdrop-filter: blur(4px);
+    }
+
+    .mystic-text i {
+      font-style: normal;
+      display: inline-block;
+      animation: pulseGlow 3s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { opacity: 0.6; text-shadow: 0 0 2px rgba(200, 170, 130, 0.1); }
+      100% { opacity: 1; text-shadow: 0 0 12px rgba(220, 180, 130, 0.2); }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .input-group label {
+      color: #9e8d7a;
+      font-size: 0.7rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      font-weight: 400;
+      padding-left: 0.2rem;
+      opacity: 0.6;
+    }
+
+    .password-wrapper {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 60px;
+      border: 1px solid rgba(180, 150, 120, 0.12);
+      padding: 0.2rem 0.2rem 0.2rem 1.8rem;
+      backdrop-filter: blur(6px);
+      transition: border 0.25s, box-shadow 0.25s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      gap: 0.3rem;
+    }
+
+    .password-wrapper:focus-within {
+      border-color: rgba(210, 180, 140, 0.5);
+      box-shadow: 0 0 20px rgba(160, 130, 100, 0.15), 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .password-wrapper input {
+      background: transparent;
+      border: none;
+      padding: 1rem 0.5rem 1rem 0;
+      width: 100%;
+      color: #ede4d8;
+      font-size: 1.2rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      outline: none;
+      caret-color: #c9b09b;
+    }
+
+    .password-wrapper input::placeholder {
+      color: #5f5346;
+      font-weight: 200;
+      letter-spacing: 2px;
+      font-size: 0.9rem;
+      opacity: 0.5;
+    }
+
+    .unlock-btn {
+      background: rgba(180, 150, 120, 0.08);
+      border: 1px solid rgba(200, 170, 140, 0.12);
+      color: #dac6b4;
+      padding: 0.8rem 1.8rem;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(6px);
+      background: rgba(40, 34, 30, 0.6);
+      white-space: nowrap;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .unlock-btn:hover {
+      background: rgba(180, 150, 120, 0.15);
+      border-color: rgba(210, 180, 150, 0.3);
+      color: #f0e3d6;
+      box-shadow: 0 0 20px rgba(150, 120, 90, 0.1);
+    }
+
+    .unlock-btn:active {
+      transform: scale(0.96);
+    }
+
+    .error-msg {
+      min-height: 2.2rem;
+      color: #b08a7a;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      padding-left: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0.7;
+      transition: 0.15s;
+      font-weight: 300;
+    }
+
+    .glow-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: #b8956e;
+      border-radius: 50%;
+      margin-right: 6px;
+      opacity: 0.3;
+      box-shadow: 0 0 10px #b8956e44;
+    }
+
+    .hint {
+      font-size: 0.6rem;
+      color: #5c4f42;
+      text-align: right;
+      letter-spacing: 1.5px;
+      padding-right: 0.5rem;
+      opacity: 0.3;
+      font-weight: 300;
+    }
+
+    .lock-footer {
+      margin-top: 2rem;
+      color: #3f3730;
+      font-size: 0.5rem;
+      text-align: center;
+      letter-spacing: 6px;
+      opacity: 0.4;
+      border-top: 1px solid rgba(100, 80, 70, 0.1);
+      padding-top: 1.5rem;
+    }
+
+    /* GİZLİ İÇERİK */
+    .secret-content {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      animation: fadeReveal 0.7s cubic-bezier(0.15, 0.9, 0.25, 1);
+    }
+
+    .secret-content.show {
+      display: flex;
+    }
+
+    @keyframes fadeReveal {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); filter: blur(3px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+    }
+
+    .photo-frame {
+      background: rgba(10, 8, 12, 0.8);
+      padding: 0.9rem;
+      border-radius: 3.2rem;
+      border: 1px solid rgba(200, 170, 140, 0.15);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(180, 150, 120, 0.05) inset, 0 0 40px rgba(120, 90, 70, 0.06);
+      max-width: 100%;
+      backdrop-filter: blur(4px);
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 2.4rem;
+      background: #1c171a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      filter: saturate(1.05) contrast(1.02);
+      transition: 0.25s;
+      border: 1px solid rgba(200, 170, 130, 0.08);
+    }
+
+    .photo-frame img:hover {
+      filter: saturate(1.1) contrast(1.05);
+      transform: scale(1.01);
+    }
+
+    .success-caption {
+      margin-top: 2rem;
+      font-size: 1.8rem;
+      font-weight: 300;
+      letter-spacing: 10px;
+      text-transform: uppercase;
+      text-shadow: 0 0 30px rgba(180, 150, 120, 0.06);
+      border-bottom: 1px dashed rgba(140, 120, 100, 0.15);
+      padding-bottom: 0.7rem;
+      width: 80%;
+      text-align: center;
+      font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+      word-spacing: 8px;
+      background: linear-gradient(180deg, #e6d8ca, #b7a48b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 2px 12px rgba(0,0,0,0.5));
+    }
+
+    .success-caption small {
+      font-size: 0.5rem;
+      letter-spacing: 6px;
+      opacity: 0.25;
+      display: block;
+      margin-top: 0.4rem;
+      -webkit-text-fill-color: #7d6f60;
+      color: #7d6f60;
+      background: none;
+    }
+
+    .lock-card.unlocked {
+      background: rgba(12, 10, 14, 0.6);
+      backdrop-filter: blur(10px) saturate(160%);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.95);
+      border-color: rgba(200, 170, 140, 0.05);
+    }
+
+    @media (max-width: 460px) {
+      .lock-card { padding: 1.8rem 1.2rem; border-radius: 2.8rem; }
+      .password-wrapper {
+        flex-wrap: wrap;
+        background: transparent;
+        padding: 0;
+        gap: 0.7rem;
+        border: none;
+        box-shadow: none;
+      }
+      .password-wrapper input {
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 60px;
+        padding: 0.9rem 1.2rem;
+        border: 1px solid rgba(180, 150, 120, 0.1);
+        backdrop-filter: blur(4px);
+      }
+      .unlock-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.9rem;
+        background: rgba(40, 34, 30, 0.8);
+      }
+      .password-wrapper:focus-within { border: none; box-shadow: none; }
+      .mystic-text { font-size: 0.95rem; }
+      .success-caption { font-size: 1.4rem; letter-spacing: 6px; }
+      .photo-frame img { max-width: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lock-card" id="lockCard">
+
+    <!-- GİRİŞ BÖLÜMÜ -->
+    <div class="entry-section" id="entrySection">
+      <div class="vault-title">
+        <span class="lock-icon">⏣</span>
+        <span>◈ Gizli Oda</span>
+        <span style="margin-left: auto; opacity:0.3;">⚲</span>
+      </div>
+
+      <div class="mystic-text">
+        <i>◈ bir anahtar · bir sır ◈</i>
+      </div>
+
+      <div class="input-group">
+        <label for="passwordInput">🔑 şifre</label>
+        <div class="password-wrapper">
+          <input type="text" id="passwordInput" placeholder="şifreni yaz" autocomplete="off" spellcheck="false" value="">
+          <button class="unlock-btn" id="unlockBtn">Aç</button>
+        </div>
+        <div class="error-msg" id="errorMsg">
+          <span class="glow-dot"></span> <span id="errorText">şifreyi dene</span>
+        </div>
+        <div class="hint">— sınırsız deneme —</div>
+      </div>
+
+      <div class="lock-footer">⏣ · Ʌ · ⏣</div>
+    </div>
+
+    <!-- GİZLİ İÇERİK -->
+    <div class="secret-content" id="secretContent">
+      <div class="photo-frame">
+        <img id="secretImage" src="https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcSuzKcNhE8djnVkkXgy_Us7YEtQUrlv7pPsa_bsTalQ18dFUulP">
+             alt="Gizli fotoğraf" title="değiştirmek için img etiketini düzenle">
+      </div>
+      <div class="success-caption">
+        BAŞARDIN...
+        <small>✧ gizli kare ✧</small>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      const CORRECT_PASSWORD = "FutbolOynarkenDüştüm";
+
+      const entrySection = document.getElementById('entrySection');
+      const secretContent = document.getElementById('secretContent');
+      const lockCard = document.getElementById('lockCard');
+      const passwordInput = document.getElementById('passwordInput');
+      const unlockBtn = document.getElementById('unlockBtn');
+      const errorText = document.getElementById('errorText');
+      const errorMsg = document.getElementById('errorMsg');
+
+      // Fotoğraf değiştirme (kendi resminle)
+      // document.getElementById('secretImage').src = "benim_fotografim.jpg";
+
+      function unlockSecret() {
+        const entered = passwordInput.value;
+        const isCorrect = (entered === CORRECT_PASSWORD);
+
+        if (isCorrect) {
+          entrySection.classList.add('hidden');
+          secretContent.classList.add('show');
+          lockCard.classList.add('unlocked');
+          errorText.innerHTML = '✓ erişim sağlandı';
+          errorMsg.classList.add('success');
+          document.querySelector('.glow-dot').style.background = '#b8956e';
+          passwordInput.value = '';
+        } else {
+          errorText.innerHTML = '✗ şifre yanlış · tekrar dene';
+          errorMsg.classList.remove('success');
+          document.querySelector('.glow-dot').style.background = '#b08a7a';
+          passwordInput.focus();
+          passwordInput.select();
+        }
+      }
+
+      unlockBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        unlockSecret();
+      });
+
+      passwordInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          unlockSecret();
+        }
+      });
+
+      passwordInput.addEventListener('focus', function() {
+        this.select();
+      });
+
+      // başlangıç durumu
+      entrySection.classList.remove('hidden');
+      secretContent.classList.remove('show');
+      lockCard.classList.remove('unlocked');
+      errorText.innerHTML = 'şifreyi dene';
+      errorMsg.classList.remove('success');
+      document.querySelector('.glow-dot').style.background = '#b8956e';
+    })();
+  </script>
+
+</body>
+</html>
